@@ -31,3 +31,4 @@ textarea{font:inherit;resize:none;flex:1;background:#202129;padding:1em;border-r
 input[type=file]{display:none}
 @media(max-aspect-ratio:1/1){.icon{width:13vw}nav .icon{width:100%}nav{gap:3vw}}
 
+.zones{display:flex;gap:.4em}header .zones button{font-size:.8em;padding:.45em 1em;color:#fff}header .zones .active{background:#386af0}
