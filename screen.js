@@ -8,8 +8,12 @@ const apps=[
  ['Lap Timer','#ff5162','#ba1242','M32 15A21 21 0 1 0 32.1 15M26 6H38M32 6V15M48 20L54 14M32 35L43 24'],
  ['Clock','#434956','#0d101b','M32 7A25 25 0 1 0 32.1 7M32 17V33L43 40'],
  ['Speed Units','#4fd1ff','#1569eb','M7 42A26 26 0 1 1 57 42M32 38L48 22M20 49H44M15 32H11M53 32H49M32 12V16'],
- ['Settings','#b2bdca','#545c69','M27 7H37L39 14L46 17L53 14L59 24L53 29V36L59 41L53 50L46 47L39 51L37 58H27L25 51L18 47L11 50L5 41L11 36V29L5 24L11 14L18 17L25 14ZM32 23A9 9 0 1 0 32.1 23']
+ ['Settings','#b2bdca','#545c69','M27 7H37L39 14L46 17L53 14L59 24L53 29V36L59 41L53 50L46 47L39 51L37 58H27L25 51L18 47L11 50L5 41L11 36V29L5 24L11 14L18 17L25 14ZM32 23A9 9 0 1 0 32.1 23'],
+ ['Weather','#5cc2ff','#1c6be8','M20 24A10 10 0 1 1 38 19M12 12L8 8M25 6V2M38 11L41 7M18 54H46A10 10 0 0 0 47 34A15 15 0 0 0 19 36A9 9 0 0 0 18 54Z'],
+ ['YouTube','#ff5a5a','#e00f1f','M14 15H50Q58 15 58 24V41Q58 50 50 50H14Q6 50 6 41V24Q6 15 14 15ZM27 24V41L42 32.5Z'],
+ ['Radio','#ffa24a','#e8447d','M10 24H54V54H10ZM16 24L46 8M20 39A5 5 0 1 0 20.1 39M34 34H47M34 44H47']
 ]
+const homeOrder=[10,9,8,5,0,2,1,4,6,3,7]
 const names=['Twinkle','Pulse','Sequence','Wave','Color cycle','Blink','Steady','Off']
 const shades=['#e2ecff','#b174ff','#ff293a','#ffcd43','#439dff','#28e8ce','#ff7bc4','#ffb686']
 const colorNames=['Ice white','Purple','Red','Yellow','Blue','Mint','Pink','Amber']
@@ -22,18 +26,18 @@ function swapZone(z){zoneState[zone]=[fx,col,level,speed];zone=z;[fx,col,level,s
 function save(){zoneState[zone]=[fx,col,level,speed];try{for(const z of [1,2])localStorage.setItem('gt5'+zones[z][1],JSON.stringify(zoneState[z]));localStorage.setItem('gt5',JSON.stringify([...zoneState[0],screen,wide,note]))}catch{}}
 function clock(){return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:!wide}).replace(/ (AM|PM)/,'')}
 function timer(){let x=elapsed+(t0?performance.now()-t0:0);return [Math.floor(x/60000),Math.floor(x/1000%60),Math.floor(x/10%100)].map(n=>String(n).padStart(2,0)).join(' : ')}
-function tick(){$('time').textContent=clock();if(page===5)$('#now').textContent=clock();if(page===4)$('#watch').textContent=timer()}
+function tick(){$('time').textContent=clock();if(page===5)clockTick();if(page===4)$('#watch').textContent=timer()}
 function icon(i,dock=false){const [name,a,b,p]=apps[i];return '<button aria-label="'+name+'" class="app" data-page="'+i+'"><span class="icon" style="--top:'+a+';--bottom:'+b+'"><svg viewBox="0 0 64 64"><path fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="'+p+'"/></svg></span>'+(dock?'':name)+'</button>'}
 function send(cmd){
- if(sl)location.hash='gt='+cmd+'&s='+Date.now()
- const dest=$('#status')
+ if(sl)location.hash='gt='+cmd+'&s='+Date.now()+(shared?'&m='+shared:'')
+ const dest=$('#status');if(!dest)return
  dest.textContent=sl?'Command sent to vehicle':'Preview only • Open in the vehicle to apply'
  clearTimeout(statusTimer);statusTimer=setTimeout(()=>{if(dest.isConnected)dest.textContent=page===0?names[fx]+'  /  '+colorNames[col]:''},2400)
 }
 function range(id,name,min,max,val){return '<label class="range">'+name+'<input id="'+id+'" type="range" min="'+min+'" max="'+max+'" value="'+val+'"></label>'}
 function show(i){
- page=i;main.className=i<0?'home':''
- if(i<0){main.innerHTML=apps.map((a,j)=>icon(j)).join('');return}
+ page=i;main.className=i<0?'home':'';mediaUI()
+ if(i<0){main.innerHTML=homeOrder.map(j=>icon(j)).join('');return}
  main.innerHTML='<header>'+(i?apps[i][0]:'<div class="zones">'+zones.map((z,j)=>'<button data-zone="'+j+'" class="'+(j===zone?'active':'')+'">'+z[0]+'</button>').join('')+'</div>')+'<button data-page="-1">Home</button></header><section class="center"></section>'
  const c=$('section')
  if(i===0){
@@ -46,7 +50,7 @@ function show(i){
   $('#track').textContent=track||'No track selected'
   const update=()=>{if(page===1)$('#play').textContent=player.paused?'Play':'Pause'};player.onplay=player.onpause=update;update()
   $('input').onchange=e=>{let file=e.target.files[0];if(file){if(player.src)URL.revokeObjectURL(player.src);player.src=URL.createObjectURL(file);$('#track').textContent=track=file.name;$('#play').click()}}
-  $('#play').onclick=()=>{if(!track)return $('input').click();if(player.paused)player.play().catch(()=>$('#track').textContent='Playback unavailable');else player.pause()}
+  $('#play').onclick=()=>{stopMedia();if(!track)return $('input').click();if(player.paused)player.play().catch(()=>$('#track').textContent='Playback unavailable');else player.pause()}
  }
  if(i===2){
   c.outerHTML='<div class="tiles">'+['Purple','Red','Black','Yellow'].map((n,j)=>'<button class="paint" data-paint="'+n+'"><i style="--paint:'+['#ab71df','#cf172b','#090911','#ffbf0c'][j]+'"></i>'+n+'</button>').join('')+'</div><div class="muted">Body • FV1 spokes • Seat stitching</div><div id="status" class="muted"></div>'
@@ -58,7 +62,7 @@ function show(i){
   $('#lap').onclick=()=>{if(t0){laps.unshift('Split '+(laps.length+1)+'　'+timer());show(4)}}
   $('#reset').onclick=()=>{t0=elapsed=0;laps=[];show(4)}
  }
- if(i===5)c.innerHTML='<div class="big" id="now">'+clock()+'</div>'+new Date().toLocaleDateString('en-US',{dateStyle:'full'})
+ if(i===5)clockApp();if(i===8)weatherApp();if(i===9)tubeApp();if(i===10)radioApp()
  if(i===6){c.innerHTML='<div class="big" id="units"></div>'+range('mph','mph',0,240,mph)+'<div class="muted">Speed converter</div>';$('#mph').style.flex='1';$('.range').style='flex:0;width:80%';let convert=()=>$('#units').textContent=mph+' mph · '+Math.round(mph*1.609344)+' km/h';$('#mph').oninput=e=>{mph=+e.target.value;convert()};convert()}
  if(i===7){c.innerHTML='<div class="row">'+range('dim','Display',3,10,screen)+'<button id="hr">'+(wide?'24-hour':'12-hour')+'</button></div><button data-page="0">Cabin light settings</button><div class="muted">Shelby GT500　/　'+(sl?'Vehicle display':'Preview')+'</div>';$('#dim').oninput=e=>{screen=+e.target.value;brightness();save()};$('#hr').onclick=()=>{wide=!wide;save();tick();show(7)}}
 }
@@ -87,5 +91,5 @@ function draw(){
   ctx.globalAlpha=f*level/10;ctx.beginPath();if(zone===2)ctx.rect(x,y,r,5);else ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
  }
 }
-$('nav').innerHTML=[0,1,2].map(j=>icon(j,true)).join('')
-brightness();show(-1);tick();setInterval(tick,50);setInterval(draw,40)
+$('nav').innerHTML=[10,9,0].map(j=>icon(j,true)).join('')
+brightness();show(-1);applyShared();addEventListener('hashchange',applyShared);tick();setInterval(tick,50);setInterval(draw,40)

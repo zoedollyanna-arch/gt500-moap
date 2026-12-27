@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>GT500 • Cockpit</title>
-<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="screen.css?v=15">
 <div id="unit">
-<aside><time></time><small>GT500</small><nav></nav><button id="home" aria-label="Home"><i></i></button></aside>
-<main></main></div>
-<audio id="player"></audio>
-<script src="screen.js"></script></html>
+<aside><time></time><small>GT500</small><nav></nav><button id="np" aria-label="Play or pause" hidden></button><button id="home" aria-label="Home"><i></i></button></aside>
+<main></main><div id="tube"></div><div id="toast" role="status"></div></div>
+<audio id="player"></audio><audio id="radio"></audio>
+<script src="media.js?v=15"></script><script src="screen.js?v=15"></script></html>
