@@ -174,7 +174,7 @@ function playTube(it,quiet){
    onReady:e=>{if(now.yt===me){e.target.setVolume(volume);e.target.playVideo()}},
    onStateChange:e=>{
     if(now.yt!==me)return
-    now.on=e.data===1;now.wait=e.data===3
+    now.on=e.data===1;now.wait=e.data===3||e.data===-1 // -1: starting, or an ad is showing
     if(e.data===1){const d=(yt.getVideoData&&yt.getVideoData())||{};now.title=d.title||now.title;now.sub=d.author||'YouTube';if(!me.list&&d.video_id)me.id=d.video_id
      const r=store('yt',[]).filter(x=>x.id!==me.id||x.list!==me.list);r.unshift({id:me.id,list:me.list,title:now.title,ch:now.sub});keep('yt',r.slice(0,12))}
     mediaUI()
