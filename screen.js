@@ -26,9 +26,14 @@ try{let s=JSON.parse(localStorage.getItem('gt5'));if(s&&s.length===7)[fx,col,lev
 const saved=query.get('auto')||''
 let autoStart=saved!=='off'
 {const a=store('auto',null);if(a&&a[0]===saved)autoStart=a[1];else keep('auto',null)}
-// Light zones: ceiling stars, Largent logo stars, dashboard strip. Each keeps its own effect, color, brightness and speed.
-const zones=[['Ceiling','sky-'],['Largent','name-'],['Dashboard','dash-']],zoneState=[[fx,col,level,speed],[5,0,10,2],[6,1,7,2]]
+// Light zones: ceiling stars, Largent logo stars, dashboard strip, light under the front lip. Each keeps its own effect, color, brightness and speed.
+const zones=[['Ceiling','sky-'],['Largent','name-'],['Dashboard','dash-'],['Under car','lip-']],zoneState=[[fx,col,level,speed],[5,0,10,2],[6,1,7,2],[6,0,8,2]]
 for(const z of [1,2])try{let s=JSON.parse(localStorage.getItem('gt5'+zones[z][1]));if(s&&s.length===4)zoneState[z]=s}catch{}
+// The vehicle puts the under light it remembers in the address, like auto start.
+const lipSaved=/^\d+-\d+-\d+-\d$/.test(query.get('lip')||'')?query.get('lip'):'',lipModes=[6,1,10,4,5,8,9,7]
+if(lipSaved)zoneState[3]=lipSaved.split('-').map(Number)
+{const a=store('lip',null);if(a&&a[0]===lipSaved&&a[1].length===4)zoneState[3]=a[1];else keep('lip',null)}
+function lipSend(){save();keep('lip',[lipSaved,zoneState[3]]);send('lip-'+zoneState[3].join('-'))}
 function swapZone(z){zoneState[zone]=[fx,col,level,speed];zone=z;[fx,col,level,speed]=zoneState[z]}
 function save(){zoneState[zone]=[fx,col,level,speed];try{for(const z of [1,2])localStorage.setItem('gt5'+zones[z][1],JSON.stringify(zoneState[z]));localStorage.setItem('gt5',JSON.stringify([...zoneState[0],screen,wide,note]))}catch{}}
 function clock(){return new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:!wide}).replace(/ (AM|PM)/,'')}
@@ -47,9 +52,10 @@ function show(i){
  main.innerHTML='<header>'+(i?apps[i][0]:'<div class="zones">'+zones.map((z,j)=>'<button data-zone="'+j+'" class="'+(j===zone?'active':'')+'">'+z[0]+'</button>').join('')+'</div>')+'<button data-page="-1">Home</button></header><section class="center"></section>'
  const c=$('section')
  if(i===0){
-  c.outerHTML='<div class="sky"><canvas width="870" height="212"></canvas><span id="status">'+look()+'</span></div><div class="modes">'+modeOrder.map(j=>'<button data-mode="'+j+'" class="'+(j===fx?'active':'')+'">'+names[j]+'</button>').join('')+'</div><div class="colors">'+shades.map((h,j)=>'<button aria-label="'+colorNames[j]+'" data-color="'+j+'" class="swatch '+(j===col?'active':'')+'" style="background:'+css(h)+'"></button>').join('')+'</div><div class="presets">'+presets.map((p,j)=>'<button data-preset="'+(j+8)+'" class="'+(j+8===col?'active':'')+'"><i style="background:linear-gradient(90deg,'+[0,1,2].map(k=>css(tint(j+8,k))+' '+k*33.4+'% '+(k+1)*33.3+'%').join(',')+')"></i>'+p[0]+'</button>').join('')+'</div><div class="row">'+range('level','Brightness',1,10,level)+range('speed','Speed',1,5,speed)+'<button class="apply">Apply</button></div>'
+  c.outerHTML='<div class="sky"><canvas width="870" height="212"></canvas><span id="status">'+look()+'</span></div><div class="modes">'+(zone===3?lipModes:modeOrder).map(j=>'<button data-mode="'+j+'" class="'+(j===fx?'active':'')+'">'+(zone===3&&j===6?'On':names[j])+'</button>').join('')+'</div><div class="colors">'+shades.map((h,j)=>'<button aria-label="'+colorNames[j]+'" data-color="'+j+'" class="swatch '+(j===col?'active':'')+'" style="background:'+css(h)+'"></button>').join('')+'</div><div class="presets">'+presets.map((p,j)=>'<button data-preset="'+(j+8)+'" class="'+(j+8===col?'active':'')+'"><i style="background:linear-gradient(90deg,'+[0,1,2].map(k=>css(tint(j+8,k))+' '+k*33.4+'% '+(k+1)*33.3+'%').join(',')+')"></i>'+p[0]+'</button>').join('')+'</div><div class="row">'+range('level','Brightness',1,10,level)+range('speed','Speed',1,5,speed)+(zone===3?'':'<button class="apply">Apply</button>')+'</div>'
   $('#level').oninput=e=>level=+e.target.value;$('#speed').oninput=e=>speed=+e.target.value
-  $('.apply').onclick=()=>{save();send(zones[zone][1]+[fx,col,level,speed].join('-'))}
+  if(zone===3)$('#level').onchange=$('#speed').onchange=lipSend
+  else $('.apply').onclick=()=>{save();send(zones[zone][1]+[fx,col,level,speed].join('-'))}
  }
  if(i===1){
   const pair=(kind,side,title,a,b)=>'<div class="ctl"><b>'+title+'</b><button data-cmd="'+kind+'-'+side+'-'+a.toLowerCase()+'">'+a+'</button><button data-cmd="'+kind+'-'+side+'-'+b.toLowerCase()+'">'+b+'</button></div>'
@@ -66,10 +72,11 @@ document.addEventListener('click',e=>{
  if(b.id==='home')show(-1)
  if('page' in d)show(+d.page)
  if('zone' in d){swapZone(+d.zone);show(0)}
- if('mode' in d){fx=+d.mode;show(0)}
- if('color' in d){col=+d.color;if(fx===4)fx=0;show(0)}
+ if('mode' in d){fx=+d.mode;show(0);if(zone===3)lipSend()}
+ if('color' in d){col=+d.color;if(fx===4||zone===3&&fx===7)fx=zone===3?6:0;show(0);if(zone===3)lipSend()}
  if('preset' in d){ // ceiling stars and the logo change together
-  col=+d.preset;if(fx===4||fx===6||fx===7)fx=0
+  col=+d.preset;if(zone===3){if(fx===4||fx===7)fx=6;show(0);lipSend();return}
+  if(fx===4||fx===6||fx===7)fx=0
   if(zone<2)zoneState[1-zone]=[fx,col,level,speed]
   save();show(0);send((zone<2?'roof-':'dash-')+[fx,col,level,speed].join('-'))
  }
@@ -83,6 +90,18 @@ function draw(){
  if(page!==0)return
  const ctx=$('canvas').getContext('2d'),t=performance.now()*.001*(.38+.31*speed),n=zone===1?7:8,flash=t%1.4
  ctx.clearRect(0,0,870,212)
+ if(zone===3){ // the nose of the car with its light on the ground
+  let f=[1,(1-Math.cos(2*t))/2,1,1,1,Math.sin(t*3)>0?1:0,1,0,Math.floor(t*8)%2?0:1,flash<.1||flash>.2&&flash<.3?1:0,1][fx]*level/10,c=tint(col,0)
+  if(fx===4)c=[0,1,2].map(i=>153+102*Math.cos(t*.785-i*2.094))
+  else if(fx===10||col>7){const a=Math.floor(t*.35),u=t*.35-a,to=col<8?shades[(col+a+1)%8]:tint(col,a+1);c=(col<8?shades[(col+a)%8]:tint(col,a)).map((v,i)=>v+(to[i]-v)*u)}
+  const g=ctx.createRadialGradient(0,0,0,0,0,1),k=c.map(Math.round).join()
+  g.addColorStop(0,'rgba('+k+','+.95*f+')');g.addColorStop(.55,'rgba('+k+','+.5*f+')');g.addColorStop(1,'rgba('+k+',0)')
+  ctx.globalAlpha=1;ctx.save();ctx.translate(435,166);ctx.scale(285,34);ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
+  const p=(d,s,w)=>{const q=new Path2D(d);if(s){ctx.lineWidth=w||2;ctx.strokeStyle=s;ctx.stroke(q)}else{ctx.fillStyle='#0d0f18';ctx.fill(q)}}
+  const body='M205 152L212 92Q220 66 262 58L330 26Q435 14 540 26L608 58Q650 66 658 92L665 152Q435 166 205 152Z'
+  p(body);p(body,'#5d6484');p('M320 74H550L534 106H336Z','#5d6484');p('M322 122H548L536 142H334Z','#454b66');p('M232 86L300 80L294 92L238 100ZM638 86L570 80L576 92L632 100Z','#dfe6ff');p('M262 58Q435 42 608 58','#454b66')
+  return
+ }
  for(let [x,y,r,b] of [points,logo,strip][zone]){
   const j=zone?b:Math.floor(y/26.5),k=zone?j:j+b*8
   const f=[.12+.88*((1+Math.sin(t*(1.6+k%5*.32)+k*4.7))/2)**2,.12+.88*(1-Math.cos(2*t))/2,Math.floor(2.7*t)%n===j?1:.055,.07+.93*((1+Math.cos(j*.7854-2*t))/2)**3,1,Math.sin(t*3+(zone?0:k*2.4))>0?1:0,1,0,Math.floor(t*8)%2?.05:1,flash<.1||flash>.2&&flash<.3?1:.05,1][fx]
