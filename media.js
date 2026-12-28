@@ -90,7 +90,7 @@ function rank(raw){
  return out.sort((a,b)=>b[0]-a[0]).slice(0,40).map(x=>x[1])
 }
 function playStation(st,quiet){
- player.pause();stopTube();now={kind:'fm',on:false,wait:true,title:st.name,sub:st.sub||'',st,yt:null}
+ stopTube();now={kind:'fm',on:false,wait:true,title:st.name,sub:st.sub||'',st,yt:null}
  referrer('no-referrer');radio.src=st.url;radio.volume=volume/100
  const p=radio.play();if(p&&p.catch)p.catch(e=>{if(e.name==='AbortError')return;now.on=now.wait=false;mediaUI();toast(e.name==='NotAllowedError'?'Tap play to start the radio':st.name+' is not answering. Try another station.')})
  share('fm.'+st.id,quiet);mediaUI()
@@ -163,7 +163,7 @@ function api(){
 }
 function stopTube(){if(yt){try{yt.destroy()}catch{}yt=null}tube.innerHTML='';if(now.kind==='yt'){now.kind='';now.yt=null;now.on=now.wait=false}}
 function playTube(it,quiet){
- player.pause();stopRadio();stopTube();const me={id:it.id||'',list:it.list||'',start:it.start||0}
+ stopRadio();stopTube();const me={id:it.id||'',list:it.list||'',start:it.start||0}
  now={kind:'yt',on:false,wait:true,title:it.title||'Loading video…',sub:it.ch||'YouTube',st:null,yt:me}
  referrer('strict-origin-when-cross-origin');tube.innerHTML='<div id="ythost"></div>'
  if(page===9)tubeApp();share(tubeCode(),quiet);mediaUI()

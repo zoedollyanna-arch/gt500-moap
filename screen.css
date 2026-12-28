@@ -2,8 +2,8 @@
 #unit{display:flex;width:min(100vw,185vh);height:min(100vh,78vw);font-size:min(2vw,3.2vh);background:#0a0b10}
 aside{width:9%;display:flex;align-items:center;flex-direction:column;justify-content:space-between;background:#15151c;padding:2.6% 0 1.8%;box-shadow:1px 0 #fff1;z-index:1}
 time{font-size:1.18em;font-variant-numeric:tabular-nums;font-weight:650}small{font-size:.65em;letter-spacing:.09em;color:#bfc1d3}
-nav{margin:auto;width:66%;display:grid;gap:2.5vh}button,label.file{cursor:pointer;border:0;background:#292a35;border-radius:.62em;color:inherit;font:inherit;padding:.64em .8em;font-weight:600}
-button:active{transform:scale(.96)}button:hover,label.file:hover{filter:brightness(1.22)}button:focus-visible,input:focus-visible{outline:3px solid #85c6ff}
+nav{margin:auto;width:66%;display:grid;gap:2.5vh}button{cursor:pointer;border:0;background:#292a35;border-radius:.62em;color:inherit;font:inherit;padding:.64em .8em;font-weight:600}
+button:active{transform:scale(.96)}button:hover{filter:brightness(1.22)}button:focus-visible,input:focus-visible{outline:3px solid #85c6ff}
 #home{width:70%;aspect-ratio:1;display:grid;place-items:center;padding:0;background:transparent}#home i{border-radius:50%;border:.13em solid white;width:66%;aspect-ratio:1;box-shadow:inset 0 0 0 .12em #17171a,inset 0 0 0 .2em #fff}
 main{flex:1;min-width:0;padding:2.3% 3.6%;position:relative;display:flex;flex-direction:column;gap:.8em;overflow:auto}
 main.home{display:flex;flex-flow:row wrap;justify-content:center;align-content:space-evenly;padding:4% 2.5%;gap:0;background:radial-gradient(ellipse 96% 78% at 49% 0,#211c36,#111324 70%,transparent 92%),radial-gradient(ellipse 145% 60% at 80% 135%,#0d101c 85%,#eb4358 85.6%,#62182b 87%,transparent 93%),#0b0912}
@@ -14,25 +14,19 @@ header,.row{display:flex;align-items:center;justify-content:space-between;gap:.5
 header{font-size:1.35em;font-weight:650;letter-spacing:-.025em}header button{font-size:.67em;background:#242532;color:#c3c9ff}
 .sky{flex:1;min-height:5em;position:relative;overflow:hidden;border-radius:.85em;background:radial-gradient(ellipse at top,#1d2138,#06070e);border:1px solid #ffffff22}
 canvas{width:100%;height:100%;position:absolute;inset:0}.sky span{position:absolute;left:1.1em;bottom:.86em;font-size:.78em;color:#fff;background:#10121bcc;padding:.3em .7em;border-radius:1em}
-.modes,.colors,.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:.46em}
-.modes button{font-size:.95em}.modes .active,.apply{background:#386af0}
-.colors{grid-template-columns:repeat(8,1fr);justify-items:center;padding:.1em 0}
+.modes{display:flex;flex-wrap:wrap;gap:.46em}.modes button{flex:1 1 15%;font-size:.9em;padding:.5em .4em}.modes .active,.apply{background:#386af0}
+.colors{display:grid;gap:.46em;grid-template-columns:repeat(8,1fr);justify-items:center;padding:.1em 0}
 .swatch{width:2.3em;aspect-ratio:1;border-radius:50%;border:2px solid #ffffff25}.swatch.active{outline:.14em solid #fff;outline-offset:.14em}
 .range{display:flex;align-items:center;gap:.65em;flex:1;font-size:.9em}input[type=range]{min-width:0;width:50%;height:1.2em;accent-color:#739cfe}
 .apply{min-width:6.8em}
-.tiles{flex:1;align-items:center}.paint{display:grid;gap:1em;background:transparent}
-.paint i{height:8em;border-radius:1em;background:linear-gradient(163deg,#0003 4%,#fff9 37%,transparent 41%,#0005 74%,#fff4),var(--paint);border:1px solid #fff3}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em}
 .big{font-size:4.6em;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1}
 .muted{color:#b5bacd;font-size:.9em;text-align:center}
 textarea{font:inherit;resize:none;flex:1;background:#202129;padding:1em;border-radius:1em;border:0}
-#track{max-width:33em;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-#laplist{overflow:auto;max-height:5em;width:75%;text-align:center}
-input[type=file]{display:none}
 @media(max-aspect-ratio:1/1){.icon{width:13vw}nav .icon{width:100%}nav{gap:3vw}}
 
 .zones{display:flex;gap:.4em}header .zones button{font-size:.8em;padding:.45em 1em;color:#fff}header .zones .active{background:#386af0}
-main.home .app{flex:0 0 16.6%}
+main.home .app{flex:0 0 25%}
 #unit{position:relative}
 #np{width:62%;aspect-ratio:1;padding:0;display:grid;place-items:center;border-radius:50%;background:#386af0;margin-bottom:1.6vh}#np[hidden]{display:none}#np svg,.mp svg{width:52%;height:52%;fill:#fff}
 #tube{position:absolute;left:-200vw;top:0;width:40vw;height:24vw;background:#000;border-radius:.7em;overflow:hidden}#tube iframe{width:100%;height:100%;border:0;display:block}
@@ -52,3 +46,9 @@ form button,.go{background:#386af0}
 .days{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:.5em}.days div{background:#171823;border-radius:.9em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em}.days svg{width:3em;height:3em}.days small{letter-spacing:0;font-size:.78em}
 #wx{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6em}#wx.muted{align-items:center;justify-content:center}
 [hidden]{display:none!important}
+.presets{display:grid;grid-template-columns:repeat(5,1fr);gap:.46em}.presets button{display:flex;align-items:center;gap:.55em;font-size:.84em;padding:.5em .6em;white-space:nowrap}.presets i{flex:none;width:2.3em;height:1em;border-radius:1em;box-shadow:inset 0 0 0 1px #ffffff40}.presets .active{background:#386af0}
+.auto{display:flex;align-items:center;justify-content:space-between;background:#171823;border-radius:1em;padding:1.1em 1.4em}.auto b{display:block;font-size:1.25em}.auto small{font-size:.85em;letter-spacing:0;color:#b9bed4;font-weight:500}
+.seg{display:flex;background:#0d0e15;border-radius:.8em;padding:.3em;gap:.3em}.seg button{background:transparent;min-width:4.4em;font-size:1.1em}.seg .active{background:#386af0}
+.sides{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:.8em}.side{background:#171823;border-radius:1em;padding:1em 1.4em;display:flex;flex-direction:column;justify-content:space-evenly}.side h2{margin:0;font-size:1.2em}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:.5em}.ctl b{grid-column:1/-1;font-size:.9em;color:#b9bed4;font-weight:600}.ctl button{font-size:1.1em;padding:.75em}
+main>#status{min-height:1.3em}
